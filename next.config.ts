@@ -6,6 +6,18 @@ const nextConfig: NextConfig = {
   output: isLocalBuild ? undefined : "standalone",
   productionBrowserSourceMaps:
     isLocalBuild || process.env.DATADOG_UPLOAD_SOURCEMAPS === "true",
+  async headers() {
+    if (!(Number(process.env.NEXT_PUBLIC_DATADOG_PROFILING_SAMPLE_RATE) > 0)) {
+      return [];
+    }
+
+    return [
+      {
+        source: "/inp/slow",
+        headers: [{ key: "Document-Policy", value: "js-profiling" }],
+      },
+    ];
+  },
   images: {
     // Ask browsers to display optimized images inline instead of downloading them.
     contentDispositionType: "inline",

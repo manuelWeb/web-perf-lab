@@ -67,3 +67,25 @@ erreur JavaScript RUM. Dans Error Tracking ou l’événement RUM, vérifier le
 service `web-performance-lab`, la version courte du commit déployé et une
 stack trace résolue vers les sources d’origine. Les erreurs antérieures au
 déploiement ne valident pas l’upload de cette version.
+
+## Profiler le clic sur un filtre de /inp/slow
+
+Pour un build local, renseigner les identifiants RUM dans `.env`, laisser
+`NEXT_PUBLIC_DATADOG_ENV` vide et lancer :
+
+```bash
+BUILD_LOCAL=true NEXT_PUBLIC_DATADOG_PROFILING_SAMPLE_RATE=100 npm run build
+BUILD_LOCAL=true npm run start
+```
+
+Pour tester sur mini-forum, régler `NEXT_PUBLIC_DATADOG_PROFILING_SAMPLE_RATE`
+dans le `.env` du frontend avant le build Docker. Utiliser un taux adapté au
+trafic. La valeur par défaut `0` désactive le profilage. Reconstruire l’image
+après avoir changé le taux.
+
+Vérifier que la réponse HTML de `/inp/slow` contient
+`Document-Policy: js-profiling`. Ouvrir directement la page dans Chrome,
+accepter la mesure d’audience et cliquer sur un filtre. Dans RUM Explorer,
+filtrer par environnement (`local-build` ou `production`) et ouvrir
+l’interaction ou l’événement INP d’une session profilée pour examiner la
+pile d’appels.
