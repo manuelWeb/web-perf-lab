@@ -4,7 +4,8 @@ import {
   PeriodicExportingMetricReader,
 } from "@opentelemetry/sdk-metrics";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { onCLS, onINP, onLCP, onFCP, onTTFB } from "web-vitals";
+import { onCLS, onLCP, onFCP, onTTFB } from "web-vitals";
+import { onINP } from "web-vitals/attribution";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 
 const resource = resourceFromAttributes({
@@ -73,10 +74,37 @@ const ttfb = meter.createHistogram("ttfb", {
   },
 });
 
+function getUrlPathTemplate() {
+  return window.location.pathname
+    .split("?")[0]
+    .replace(/\/\d+(?=\/|$)/g, "/:id");
+}
+
 export function initWebVitals() {
-  onLCP((metric) => lcp.record(metric.value));
-  onINP((metric) => inp.record(metric.value), { reportAllChanges: true });
-  onCLS((metric) => cls.record(metric.value));
-  onTTFB((metric) => ttfb.record(metric.value));
-  onFCP((metric) => fcp.record(metric.value));
+  onLCP((metric) =>
+    lcp.record(metric.value, { "url.path_template": getUrlPathTemplate() }),
+  );
+  onINP(
+    (metric) => {
+      inp.record(metric.value, {
+        "url.path_template": getUrlPathTemplate(),
+        ...(metric.attribution.interactionTarget !== undefined && {
+          "interaction.target": metric.attribution.interactionTarget,
+        }),
+        ...(metric.attribution.interactionType !== undefined && {
+          "interaction.type": metric.attribution.interactionType,
+        }),
+      });
+    },
+    { reportAllChanges: true },
+  );
+  onCLS((metric) =>
+    cls.record(metric.value, { "url.path_template": getUrlPathTemplate() }),
+  );
+  onTTFB((metric) =>
+    ttfb.record(metric.value, { "url.path_template": getUrlPathTemplate() }),
+  );
+  onFCP((metric) =>
+    fcp.record(metric.value, { "url.path_template": getUrlPathTemplate() }),
+  );
 }
