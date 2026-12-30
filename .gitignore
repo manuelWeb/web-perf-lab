@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+.vscode/mcp.json
 
 # debug
 npm-debug.log*

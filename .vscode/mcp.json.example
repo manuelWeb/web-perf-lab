@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "signoz": {
+      "type": "http",
+      "url": "http://<sognoz-mcp>:8000/mcp"
+    }
+  }
+}
