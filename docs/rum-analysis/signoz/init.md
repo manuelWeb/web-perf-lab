@@ -120,3 +120,17 @@ Collectors to send traces, metrics, and logs to SigNoz.
 | `signoz-signoz-0` restarts in a loop | Stale migration lock from an interrupted install  | `docker exec <postgres-container> psql -U signoz -d signoz -c "DELETE FROM migration_lock;"` |
 | A container is `unhealthy`           | Insufficient memory (SigNoz needs at least 4 GB)  | Increase Docker memory limit                                                                 |
 | ClickHouse bootstrap hangs           | Slow download of the histogram binary from GitHub | Wait or restart the stack                                                                    |
+
+## Production deployment notes
+
+In production, the browser sends telemetry to SigNoz directly, so the collector must be reachable over HTTPS from the public domain. Three changes are required beyond local setup:
+
+- Expose `NEXT_PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` and `NEXT_PUBLIC_OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` as `ARG` in the `Dockerfile` and pass them through `build.args` in `docker-compose.yml`. Next.js inlines `NEXT_PUBLIC_*` variables at build time, so a rebuild with `--no-cache` is mandatory after any change.
+- Add `location = /v1/traces` and `location = /v1/metrics` blocks in the Nginx config to proxy those paths to `127.0.0.1:4318` instead of the Next.js app on `3040` — otherwise they fall through to `location /` and return 404.
+- Point the endpoints at `https://webperfs.webdesignord.fr/v1/traces` and `/v1/metrics` so the browser stays same-origin (no CORS, no mixed content).
+
+Verify with:
+
+```bash
+docker exec web-perf-lab-app grep -r "webperfs.webdesignord.fr" .next/static/
+```
