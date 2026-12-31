@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to deploy"
+        required: false
+        default: "main"
 
 jobs:
   deploy:
@@ -15,8 +21,9 @@ jobs:
         run: |
           set -e
           cd /opt/apps/web-performance-lab/web-perf-lab
-          git fetch origin main
-          git checkout main
-          git reset --hard origin/main
-          docker compose build
-          docker compose up -d --wait
+          BRANCH="${{ github.event.inputs.branch || 'main' }}"
+          git fetch origin "$BRANCH"
+          git checkout "$BRANCH"
+          git reset --hard "origin/$BRANCH"
+          GIT_SHA=${GITHUB_SHA::7} docker compose build --no-cache
+          GIT_SHA=${GITHUB_SHA::7} docker compose up -d --force-recreate --wait

@@ -6,10 +6,12 @@ services:
         # Compose lit cette valeur dans le fichier .env du projet.
         NEXT_PUBLIC_API_BASE_URL: "${NEXT_PUBLIC_API_BASE_URL:-}"
         NEXT_PUBLIC_GTM_ID: "${NEXT_PUBLIC_GTM_ID:-}"
-        NEXT_PUBLIC_OTEL_SERVICE_NAME: "${NEXT_PUBLIC_OTEL_SERVICE_NAME:-web-perf-frontend}"
-        NEXT_PUBLIC_OTEL_SERVICE_VERSION: "${NEXT_PUBLIC_OTEL_SERVICE_VERSION:-dev}"
         NEXT_PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "${NEXT_PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}"
         NEXT_PUBLIC_OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: "${NEXT_PUBLIC_OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-}"
+        GIT_SHA: "${GIT_SHA:-dev}"
+    environment:
+      # Variable lue au runtime par instrumentation.ts (côté serveur)
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}"
     container_name: web-perf-lab-app
     restart: unless-stopped
     ports:
